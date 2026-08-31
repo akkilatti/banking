@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Loan Calculator</title>
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; margin-bottom: 4px; font-weight: bold; }
+    input, select { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { padding: 10px 20px; margin-top: 10px; font-size: 16px; }
+    .result { margin-top: 30px; font-weight: bold; background: #f0f0f0; padding: 15px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Vehicle Loan Calculator</h1> <div class="form-group">
+    <label>Ex. Showroom Price</label>
+    <input id="showroom" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Registration & Road Tax</label>
+    <input id="tax" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Insurance</label>
+    <input id="insurance" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Accessories</label>
+    <input id="accessories" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Other Charges</label>
+    <input id="otherCharges" type="number" value="" />
+  </div> <div class="form-group">
+    <label>Requested Loan Amount</label>
+    <input id="loanAmount" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Margin Amount</label>
+    <input id="marginAmount" type="number" value="0" disabled />
+  </div>
+  <div class="form-group">
+    <label>Margin Percentage</label>
+    <input id="marginPercent" type="number" value="0" disabled />
+  </div> <div class="form-group">
+    <label>Profession</label>
+    <select id="profession">
+      <option>Salaried</option>
+      <option>Self-employed</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Net Monthly Income</label>
+    <input id="income" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Existing Loan EMI</label>
+    <input id="existingEMI" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>CIBIL Score</label>
+    <select id="cibil">
+      <option>Below 760</option>
+      <option selected>Between 760 & 799</option>
+      <option>800 and above</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Total Existing Loan</label>
+    <input id="existingLoan" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Income Proof Type</label>
+    <input id="proof" type="text" value="Salary Slip" />
+  </div>
+  <div class="form-group">
+    <label>Loan Tenure (months)</label>
+    <input id="tenure" type="number" value="" />
+  </div>
+  <div class="form-group">
+    <label>Rate of Interest (%)</label>
+    <input id="roi" type="number" step="0.05" value="8.95" />
+  </div><button onclick="openPrintablePage()">Calculate</button>
+
+  <script>
+    function openPrintablePage() {
+      const get = id => document.getElementById(id).value;
+
+      const showroom = parseFloat(get('showroom'));
+      const tax = parseFloat(get('tax'));
+      const insurance = parseFloat(get('insurance'));
+      const accessories = parseFloat(get('accessories'));
+      const otherCharges = parseFloat(get('otherCharges'));
+      const loanAmount = parseFloat(get('loanAmount'));
+      const tenure = parseInt(get('tenure'));
+      const roi = parseFloat(get('roi'));
+
+      const totalCost = showroom + tax + insurance + accessories + otherCharges;
+      const marginAmount = totalCost - loanAmount;
+      const marginPercent = (marginAmount / totalCost) * 100;
+
+      const monthlyRate = roi / 12 / 100;
+      const emi = (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, tenure)) /
+                  (Math.pow(1 + monthlyRate, tenure) - 1);
+
+      const printable = window.open('', '_blank');
+      printable.document.write(`
+        <html>
+        <head>
+          <title>Loan Calculation Result</title>
+          <style>
+            body { font-family: Arial; padding: 20px; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; }
+            @media print {
+              @page { size: A4 portrait; margin: 20mm; }
+            }
+          </style></head>
+    <body>
+      <h2>Vehicle Loan Calculation Summary</h2>
+      <table>
+        <tr><th>Parameter</th><th>Value</th></tr>
+        <tr><td>Ex. Showroom Price</td><td>₹${showroom.toFixed(2)}</td></tr>
+        <tr><td>Registration & Road Tax</td><td>₹${tax.toFixed(2)}</td></tr>
+        <tr><td>Insurance</td><td>₹${insurance.toFixed(2)}</td></tr>
+        <tr><td>Accessories</td><td>₹${accessories.toFixed(2)}</td></tr>
+        <tr><td>Other Charges</td><td>₹${otherCharges.toFixed(2)}</td></tr>
+        <tr><td>Total Vehicle Cost</td><td>₹${totalCost.toFixed(2)}</td></tr>
+        <tr><td>Eligible Loan Amount</td><td>₹${loanAmount.toFixed(2)}</td></tr>
+        <tr><td>Margin Amount</td><td>₹${marginAmount.toFixed(2)}</td></tr>
+        <tr><td>Margin Percentage</td><td>${marginPercent.toFixed(2)}%</td></tr>
+        <tr><td>Loan Tenure (Months)</td><td>${tenure}</td></tr>
+        <tr><td>Rate of Interest</td><td>${roi}%</td></tr>
+        <tr><td>Estimated EMI</td><td>₹${emi.toFixed(2)}</td></tr>
+        <tr><td>Profession</td><td>${get('profession')}</td></tr>
+        <tr><td>Net Monthly Income</td><td>₹${get('income')}</td></tr>
+        <tr><td>Existing Loan EMI</td><td>₹${get('existingEMI')}</td></tr>
+        <tr><td>Total Existing Loan</td><td>₹${get('existingLoan')}</td></tr>
+        <tr><td>CIBIL Score</td><td>${get('cibil')}</td></tr>
+        <tr><td>Income Proof Type</td><td>${get('proof')}</td></tr>
+      </table>
+      <br>
+      <button onclick="window.print()">Print this page</button>
+    </body>
+    </html>
+  `);
+  printable.document.close();
+}
+
+  </script>
+</body>
+</html>
